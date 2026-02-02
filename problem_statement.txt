@@ -1,0 +1,38 @@
+
+[1. Context]
+Consider yourself as the Materials Manager for a global manufacturing hub. Your
+warehouse stocks thousands of items, from heavy-duty conveyor belts to tiny PVC
+fittings.  Currently, our inventory system is "flat." This means when a manager
+searches for a "Pipe," they are hit with a disorganized list of hundreds of
+results: Connecting Pipe PVC 1/2", Waste Pipe 1 1/4", Steel Pipe 2", etc. There
+is no logical way to filter or drill down. It is like trying to shop on an
+e-commerce site that has no categories—just one long list of products.
+----------------------------------------
+----------------------------------------
+
+[2. The Problem]
+The lack of structure is causing three major pain points:  1. Search Fatigue:
+Users cannot find what they need quickly because items aren't grouped by
+function or material.  2. Maintenance Issues: It is nearly impossible to update
+status for an entire "family" of products because the system doesn't know they
+are related.  3. Data Inconsistency: When adding a new item, there is no "path"
+to follow, leading to duplicate entries and mismatched naming conventions.
+----------------------------------------
+----------------------------------------
+
+[3. Your Mission]
+Your goal is to transform this flat dataset into a Multi-Level Hierarchy. You
+need to design a structure that allows a user to navigate from a broad category
+down to a specific part, similar to an e-commerce experience: For example:
+Industrial Supplies → Plumbing → PVC Pipes → [Specific Material]
+----------------------------------------
+----------------------------------------
+
+[4. The Data Provided]
+You have three primary tables to work with:  Table 1 (Main Sheet-Material
+Master): The core list containing the material description, material code,
+status, material type codes, industry codes, etc.  Table 2 (Material Group): A
+mapping table that defines what the material type in Table 1 actually mean
+(e.g., Code S446 = Apex Cream Sandwich).  Table 3 (Material Type): A broad
+classification table (e.g., Code BUND = Bundle Product).
+----------------------------------------

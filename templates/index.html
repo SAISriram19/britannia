@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Britania Material Explorer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-boxes"></i> Britania Material Explorer</h1>
+                <div class="header-stats" id="headerStats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalMaterials">-</span>
+                        <span class="stat-label">Materials</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalGroups">-</span>
+                        <span class="stat-label">Groups</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalSubcategories">-</span>
+                        <span class="stat-label">Subcategories</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search materials...">
+                        <button id="clearSearch" class="clear-btn" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tree-container">
+                    <div class="tree-header">
+                        <h3><i class="fas fa-sitemap"></i> Material Hierarchy</h3>
+                    </div>
+                    <div id="hierarchyTree" class="tree-view">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Loading...
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <nav class="breadcrumb" id="breadcrumb" style="display: none;">
+                    <span class="breadcrumb-item">Home</span>
+                </nav>
+
+                <div class="content-header" id="contentHeader" style="display: none;">
+                    <h2 id="contentTitle">Select a category</h2>
+                    <div class="content-actions">
+                        <button id="bulkEditBtn" class="btn btn-secondary" style="display: none;">
+                            <i class="fas fa-edit"></i> Bulk Edit
+                        </button>
+                        <button id="exportBtn" class="btn btn-primary" style="display: none;">
+                            <i class="fas fa-download"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container" id="tableContainer" style="display: none;">
+                    <div class="table-header">
+                        <div class="table-info">
+                            <span id="itemCount">0 items</span>
+                        </div>
+                        <div class="table-filters">
+                            <input type="text" id="tableSearch" placeholder="Filter items...">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="materialsTable">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Description</th>
+                                    <th>Unit</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Modified</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materialsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="search-results" id="searchResults" style="display: none;">
+                    <h3>Search Results</h3>
+                    <div id="searchResultsList"></div>
+                </div>
+
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-content">
+                        <i class="fas fa-boxes welcome-icon"></i>
+                        <h2>Welcome to Britania Material Explorer</h2>
+                        <p>Navigate through the material hierarchy on the left or use the search function to find specific materials.</p>
+                        <div class="welcome-actions">
+                            <button id="addMaterialBtn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add New Material
+                            </button>
+                        </div>
+                        <div class="welcome-stats" id="welcomeStats">
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Material Modal -->
+    <div id="addMaterialModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Material</h3>
+                <button class="modal-close" id="closeAddModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addMaterialForm">
+                <div class="form-group">
+                    <label for="materialCode">Material Code *</label>
+                    <input type="text" id="materialCode" required>
+                    <div class="validation-message" id="codeValidation"></div>
+                </div>
+                <div class="form-group">
+                    <label for="materialDescription">Description *</label>
+                    <input type="text" id="materialDescription" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="materialType">Material Type *</label>
+                        <select id="materialType" required>
+                            <option value="">Select Type</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="materialGroup">Material Group *</label>
+                        <select id="materialGroup" required>
+                            <option value="">Select Group</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="materialSubcategory">Subcategory *</label>
+                        <select id="materialSubcategory" required>
+                            <option value="">Select Subcategory</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="materialUnit">Unit *</label>
+                        <select id="materialUnit" required>
+                            <option value="">Select Unit</option>
+                            <option value="NOS">NOS (Numbers)</option>
+                            <option value="KG">KG (Kilograms)</option>
+                            <option value="KGS">KGS (Kilograms)</option>
+                            <option value="M">M (Meters)</option>
+                            <option value="M2">M2 (Square Meters)</option>
+                            <option value="M3">M3 (Cubic Meters)</option>
+                            <option value="L">L (Liters)</option>
+                            <option value="KL">KL (Kiloliters)</option>
+                            <option value="SET">SET</option>
+                            <option value="EA">EA (Each)</option>
+                            <option value="FT">FT (Feet)</option>
+                            <option value="FT2">FT2 (Square Feet)</option>
+                            <option value="GM">GM (Grams)</option>
+                            <option value="G">G (Grams)</option>
+                            <option value="TON">TON (Tons)</option>
+                            <option value="TO">TO (Tons)</option>
+                            <option value="BOX">BOX</option>
+                            <option value="BAG">BAG</option>
+                            <option value="PAC">PAC (Pack)</option>
+                            <option value="PAK">PAK (Pack)</option>
+                            <option value="PAA">PAA (Pair)</option>
+                            <option value="PKT">PKT (Packet)</option>
+                            <option value="ROL">ROL (Roll)</option>
+                            <option value="LOT">LOT</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="materialStatus">Status</label>
+                    <select id="materialStatus">
+                        <option value="">Select Status</option>
+                        <option value="7.0">Active</option>
+                        <option value="5.0">Inactive</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAdd">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Edit Modal -->
+    <div id="bulkEditModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bulk Edit Materials</h3>
+                <button class="modal-close" id="closeBulkModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="bulk-info">
+                <p>Editing <span id="bulkCount">0</span> materials in <span id="bulkPath"></span></p>
+            </div>
+            <form id="bulkEditForm">
+                <div class="form-group">
+                    <label for="bulkStatus">Update Status</label>
+                    <select id="bulkStatus">
+                        <option value="">No Change</option>
+                        <option value="7.0">Active</option>
+                        <option value="5.0">Inactive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bulkUnit">Update Unit</label>
+                    <select id="bulkUnit">
+                        <option value="">No Change</option>
+                        <option value="NOS">NOS (Numbers)</option>
+                        <option value="KG">KG (Kilograms)</option>
+                        <option value="KGS">KGS (Kilograms)</option>
+                        <option value="M">M (Meters)</option>
+                        <option value="M2">M2 (Square Meters)</option>
+                        <option value="M3">M3 (Cubic Meters)</option>
+                        <option value="L">L (Liters)</option>
+                        <option value="KL">KL (Kiloliters)</option>
+                        <option value="SET">SET</option>
+                        <option value="EA">EA (Each)</option>
+                        <option value="FT">FT (Feet)</option>
+                        <option value="FT2">FT2 (Square Feet)</option>
+                        <option value="GM">GM (Grams)</option>
+                        <option value="G">G (Grams)</option>
+                        <option value="TON">TON (Tons)</option>
+                        <option value="TO">TO (Tons)</option>
+                        <option value="BOX">BOX</option>
+                        <option value="BAG">BAG</option>
+                        <option value="PAC">PAC (Pack)</option>
+                        <option value="PAK">PAK (Pack)</option>
+                        <option value="PAA">PAA (Pair)</option>
+                        <option value="PKT">PKT (Packet)</option>
+                        <option value="ROL">ROL (Roll)</option>
+                        <option value="LOT">LOT</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBulk">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Materials</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
